@@ -25,6 +25,17 @@ const isValid = computed(
     Number(berat.value) > 0
 )
 
+// The height/weight fields use type="text" + inputmode (not type="number")
+// because Electron crashes the renderer/GPU compositor when it has to paint the
+// native number-input spin button on some Windows GPU drivers. This keeps the
+// numeric keypad on mobile and filters input to digits + a single separator so
+// Number() still parses cleanly.
+function onlyNumeric(value: string): string {
+  const cleaned = value.replace(/[^0-9.]/g, "")
+  const [whole, ...rest] = cleaned.split(".")
+  return rest.length ? `${whole}.${rest.join("")}` : whole
+}
+
 function hitung() {
   if (!isValid.value) return
   const t = Number(tinggi.value)
@@ -76,22 +87,26 @@ function reset() {
         <FormField label="Tinggi Badan (cm)" input-id="tinggi">
           <input
             id="tinggi"
-            v-model="tinggi"
-            type="number"
-            min="1"
+            :value="tinggi"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
             placeholder="cth. 170"
             class="field"
+            @input="tinggi = onlyNumeric(($event.target as HTMLInputElement).value)"
           />
         </FormField>
 
         <FormField label="Berat Badan (kg)" input-id="berat">
           <input
             id="berat"
-            v-model="berat"
-            type="number"
-            min="1"
+            :value="berat"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
             placeholder="cth. 65"
             class="field"
+            @input="berat = onlyNumeric(($event.target as HTMLInputElement).value)"
           />
         </FormField>
 

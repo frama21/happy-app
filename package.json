@@ -9,7 +9,8 @@
     "compression": "maximum",
     "asar": true,
     "electronLanguages": [
-      "id"
+      "id",
+      "en-US"
     ],
     "appId": "com.frama21.happyapp",
     "productName": "HappyApp",
